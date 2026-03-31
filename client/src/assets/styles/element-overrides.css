@@ -1,0 +1,155 @@
+/* Element Plus 主题覆盖样式 */
+
+/* 主色调覆盖 */
+.el-button--primary {
+  --el-button-bg-color: var(--primary-color);
+  --el-button-border-color: var(--primary-color);
+  --el-button-hover-bg-color: var(--secondary-color);
+  --el-button-hover-border-color: var(--secondary-color);
+  --el-button-active-bg-color: var(--primary-color);
+  --el-button-active-border-color: var(--primary-color);
+}
+
+.el-button--success {
+  --el-button-bg-color: var(--accent-color);
+  --el-button-border-color: var(--accent-color);
+  --el-button-hover-bg-color: #2f8a5a;
+  --el-button-hover-border-color: #2f8a5a;
+}
+
+/* 链接按钮 */
+.el-button--text {
+  color: var(--secondary-color);
+}
+
+.el-button--text:hover {
+  color: var(--primary-color);
+}
+
+/* 输入框 */
+.el-input__wrapper {
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 1px var(--border-color);
+}
+
+.el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--secondary-color);
+}
+
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px var(--primary-color);
+}
+
+/* 卡片 */
+.el-card {
+  border-radius: var(--radius-lg);
+  border: none;
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+}
+
+.el-card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+/* 导航菜单 */
+.el-menu {
+  border: none;
+  background: transparent;
+}
+
+.el-menu--horizontal .el-menu-item {
+  color: var(--text-color);
+  font-weight: 500;
+}
+
+.el-menu--horizontal .el-menu-item:hover,
+.el-menu--horizontal .el-menu-item.is-active {
+  color: var(--primary-color);
+  background: transparent;
+  border-bottom: 2px solid var(--primary-color);
+}
+
+/* 下拉菜单 */
+.el-dropdown-menu__item:hover {
+  background-color: var(--bg-color);
+  color: var(--primary-color);
+}
+
+/* 标签 */
+.el-tag {
+  border-radius: var(--radius-full);
+}
+
+.el-tag--primary {
+  background-color: rgba(26, 54, 93, 0.1);
+  color: var(--primary-color);
+  border-color: transparent;
+}
+
+.el-tag--success {
+  background-color: rgba(56, 161, 105, 0.1);
+  color: var(--accent-color);
+  border-color: transparent;
+}
+
+/* 进度条 */
+.el-progress-bar__outer {
+  background-color: var(--bg-color);
+  border-radius: var(--radius-full);
+}
+
+.el-progress-bar__inner {
+  background-color: var(--secondary-color);
+  border-radius: var(--radius-full);
+}
+
+/* 对话框 */
+.el-dialog {
+  border-radius: var(--radius-lg);
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* 分页 */
+.el-pagination {
+  --el-pagination-button-bg-color: var(--white);
+  --el-pagination-hover-color: var(--primary-color);
+}
+
+/* 轮播图按钮 */
+.el-carousel__button {
+  background-color: var(--primary-color);
+}
+
+.el-carousel__indicator.is-active button {
+  background-color: var(--accent-color);
+}
+
+/* 动画类 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--transition-normal);
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: all var(--transition-normal);
+}
+
+.slide-up-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
+}

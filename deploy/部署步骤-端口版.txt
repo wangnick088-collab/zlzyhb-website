@@ -1,0 +1,167 @@
+==========================================
+湛蓝之源网站部署（端口版）
+避免与现有网站冲突
+==========================================
+
+现有网站：8.163.58.189:80 （Nginx运行中）
+新网站：8.163.58.189:3000（前端）/ 3001（后端）
+
+【第一步】登录服务器
+------------------------------
+ssh root@8.163.58.189
+密码：12345678aA
+
+
+【第二步】执行初始化（全部复制粘贴）
+------------------------------
+
+# 安装Node.js 18和PM2
+curl -fsSL https://rpm.nodesource.com/setup_18.x | bash -
+yum install -y nodejs
+npm install -g pm2
+
+# 创建目录
+mkdir -p /var/www/zlzyhb-website/server/uploads
+chmod -R 755 /var/www/zlzyhb-website
+
+# 开放端口
+firewall-cmd --permanent --add-port=3000/tcp
+firewall-cmd --permanent --add-port=3001/tcp
+firewall-cmd --reload
+
+echo "初始化完成！"
+
+
+【第三步】上传代码到GitHub（本地执行）
+------------------------------
+
+1. 打开 https://github.com/new
+2. 创建仓库：zlzyhb-website
+3. 打开GitHub Desktop上传代码
+   或执行以下命令：
+
+cd C:\Users\Administrator\WorkBuddy\20260323122127\zlzyhb-website
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/你的用户名/zlzyhb-website.git
+git push -u origin main
+
+
+【第四步】在服务器部署（全部复制粘贴）
+------------------------------
+
+# 进入目录
+cd /var/www/zlzyhb-website
+
+# 克隆代码（把"你的用户名"换成实际的）
+git clone https://github.com/你的用户名/zlzyhb-website.git .
+
+# 部署后端（端口3001）
+cd server
+npm install
+
+# 修改后端端口为3001
+sed -i 's/process.env.PORT || 3000/process.env.PORT || 3001/' app.js
+
+# 启动后端
+pm2 start app.js --name zlzyhb-api
+
+# 部署前端
+cd ../client
+npm install
+
+# 修改API地址为3001端口
+sed -i 's|VITE_API_BASE_URL=.*|VITE_API_BASE_URL=http://8.163.58.189:3001/api|' .env.production
+
+# 构建
+npm run build
+
+# 启动前端服务器（端口3000）
+cd dist
+nohup python3 -m http.server 3000 --bind 0.0.0.0 > /var/log/zlzyhb-frontend.log 2>&1 &
+
+echo "部署完成！"
+echo "前端: http://8.163.58.189:3000"
+echo "后端: http://8.163.58.189:3001"
+
+
+【第五步】验证部署
+------------------------------
+
+浏览器访问：
+- 前端页面：http://8.163.58.189:3000
+- 后端API：http://8.163.58.189:3001/api/public/articles
+- 后端状态：http://8.163.58.189:3001/api/status
+
+
+【第六步】配置域名（可选）
+------------------------------
+
+如果要用 www.zlzyhb.com 访问，需要修改Nginx配置：
+
+# 编辑Nginx配置
+cat >> /etc/nginx/conf.d/zlzyhb.conf << 'EOF'
+
+server {
+    listen 80;
+    server_name www.zlzyhb.com;
+    
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    
+    location /api/ {
+        proxy_pass http://localhost:3001;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    
+    location /uploads/ {
+        alias /var/www/zlzyhb-website/server/uploads/;
+    }
+}
+EOF
+
+# 测试并重载Nginx
+nginx -t && nginx -s reload
+
+然后修改域名解析：www.zlzyhb.com -> 8.163.58.189
+
+
+【常用命令】
+------------------------------
+
+# 查看后端状态
+pm2 status
+pm2 logs zlzyhb-api
+
+# 重启后端
+pm2 restart zlzyhb-api
+
+# 查看前端进程
+ps aux | grep "http.server 3000"
+
+# 停止前端
+pkill -f "http.server 3000"
+
+# 重新启动前端
+cd /var/www/zlzyhb-website/client/dist
+nohup python3 -m http.server 3000 --bind 0.0.0.0 > /var/log/zlzyhb-frontend.log 2>&1 &
+
+# 更新代码后重新部署
+cd /var/www/zlzyhb-website
+git pull
+cd server && pm2 restart zlzyhb-api
+cd ../client && npm run build
+cd dist
+pkill -f "http.server 3000"
+nohup python3 -m http.server 3000 --bind 0.0.0.0 > /var/log/zlzyhb-frontend.log 2>&1 &
+
+
+==========================================
+部署完成！
+==========================================
